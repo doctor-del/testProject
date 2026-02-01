@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>GREEN-API</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .container {
+            display: flex;
+            padding: 20px;
+            height: 100vh;
+            box-sizing: border-box;
+            gap: 20px;
+        }
+
+        .left {
+            width: 35%;
+            background: #ffffff;
+            padding: 20px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+        }
+
+        .right {
+            width: 65%;
+            background: #ffffff;
+            padding: 20px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+        }
+
+        h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        input, textarea, button {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        button {
+            background: #eaeaea;
+            border: 1px solid #999;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #dcdcdc;
+        }
+
+        textarea {
+            resize: none;
+            height: 98%;
+        }
+
+        .block {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="left">
+
+        <div class="block">
+            <input id="idInstance" placeholder="idInstance">
+            <input id="apiTokenInstance" placeholder="ApiTokenInstance">
+        </div>
+
+        <div class="block">
+            <button onclick="getSettings()">getSettings</button>
+            <button onclick="getStateInstance()">getStateInstance</button>
+        </div>
+
+        <div class="block">
+            <input id="chatId" placeholder="chatId">
+            <input id="message" placeholder="message">
+            <button onclick="sendMessage()">sendMessage</button>
+        </div>
+
+        <div class="block">
+            <input id="fileChatId" placeholder="chatId">
+            <input id="fileUrl" placeholder="fileUrl">
+            <input id="fileName" placeholder="fileName">
+            <button onclick="sendFileByUrl()">sendFileByUrl</button>
+        </div>
+
+    </div>
+
+    <div class="right">
+        <h3>Ответ:</h3>
+        <textarea id="response" readonly></textarea>
+    </div>
+</div>
+
+<script>
+    function baseUrl() {
+        const id = idInstance.value;
+        return `https://api.green-api.com/waInstance${id}`;
+    }
+
+    function show(data) {
+        response.value = JSON.stringify(data, null, 2);
+    }
+
+    async function getSettings() {
+        const res = await fetch(`${baseUrl()}/getSettings/${apiTokenInstance.value}`);
+        show(await res.json());
+    }
+
+    async function getStateInstance() {
+        const res = await fetch(`${baseUrl()}/getStateInstance/${apiTokenInstance.value}`);
+        show(await res.json());
+    }
+
+    async function sendMessage() {
+        const res = await fetch(`${baseUrl()}/sendMessage/${apiTokenInstance.value}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                chatId: chatId.value,
+                message: message.value
+            })
+        });
+        show(await res.json());
+    }
+
+    async function sendFileByUrl() {
+        const res = await fetch(`${baseUrl()}/sendFileByUrl/${apiTokenInstance.value}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                chatId: fileChatId.value,
+                urlFile: fileUrl.value,
+                fileName: fileName.value
+            })
+        });
+        show(await res.json());
+    }
+</script>
+
+</body>
+</html>
